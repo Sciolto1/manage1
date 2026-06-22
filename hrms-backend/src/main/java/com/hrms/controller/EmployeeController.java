@@ -1,9 +1,7 @@
 package com.hrms.controller;
 
-import com.hrms.dto.EmployeeDTO;
 import com.hrms.dto.ResponseDTO;
 import com.hrms.service.EmployeeService;
-import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,33 +15,45 @@ public class EmployeeController {
     }
 
     @GetMapping
-    public ResponseDTO<Page<EmployeeDTO>> list(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String employeeNo,
-            @RequestParam(required = false) Integer departmentId,
-            @RequestParam(required = false) Integer positionId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return employeeService.list(name, employeeNo, departmentId, positionId, page, size);
+    public ResponseDTO<?> getAllEmployees() {
+        return employeeService.getAllEmployees();
     }
 
     @GetMapping("/{id}")
-    public ResponseDTO<EmployeeDTO> getById(@PathVariable Integer id) {
-        return employeeService.getById(id);
+    public ResponseDTO<?> getEmployeeById(@PathVariable Integer id) {
+        return employeeService.getEmployeeById(id);
+    }
+
+    @GetMapping("/search")
+    public ResponseDTO<?> searchEmployees(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer departmentId,
+            @RequestParam(required = false) Integer positionId) {
+        return employeeService.searchEmployees(name, departmentId, positionId);
     }
 
     @PostMapping
-    public ResponseDTO<?> create(@RequestBody EmployeeDTO dto) {
-        return employeeService.create(dto);
+    public ResponseDTO<?> createEmployee(@RequestBody Object employeeDTO) {
+        return employeeService.createEmployee(employeeDTO);
     }
 
     @PutMapping("/{id}")
-    public ResponseDTO<?> update(@PathVariable Integer id, @RequestBody EmployeeDTO dto) {
-        return employeeService.update(id, dto);
+    public ResponseDTO<?> updateEmployee(@PathVariable Integer id, @RequestBody Object employeeDTO) {
+        return employeeService.updateEmployee(id, employeeDTO);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseDTO<?> delete(@PathVariable Integer id) {
-        return employeeService.delete(id);
+    public ResponseDTO<?> deleteEmployee(@PathVariable Integer id) {
+        return employeeService.deleteEmployee(id);
+    }
+
+    @GetMapping("/departments")
+    public ResponseDTO<?> getAllDepartments() {
+        return employeeService.getAllDepartments();
+    }
+
+    @GetMapping("/positions")
+    public ResponseDTO<?> getAllPositions() {
+        return employeeService.getAllPositions();
     }
 }

@@ -1,21 +1,17 @@
 package com.hrms.service.impl;
 
-import com.hrms.dto.EmployeeDTO;
 import com.hrms.dto.ResponseDTO;
 import com.hrms.entity.Department;
 import com.hrms.entity.Employee;
-import com.hrms.entity.Position;
 import com.hrms.repository.DepartmentRepository;
 import com.hrms.repository.EmployeeRepository;
-import com.hrms.repository.PositionRepository;
 import com.hrms.service.EmployeeService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -23,159 +19,233 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
-    private final PositionRepository positionRepository;
 
     public EmployeeServiceImpl(EmployeeRepository employeeRepository,
-                               DepartmentRepository departmentRepository,
-                               PositionRepository positionRepository) {
+                               DepartmentRepository departmentRepository) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
-        this.positionRepository = positionRepository;
     }
 
     @Override
-    public ResponseDTO<Page<EmployeeDTO>> list(String name, String employeeNo, 
-                                                Integer departmentId, Integer positionId, 
-                                                int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Employee> employeePage = employeeRepository.findByConditions(name, employeeNo, departmentId, positionId, pageable);
-        
-        Page<EmployeeDTO> dtoPage = employeePage.map(this::convertToDTO);
-        return ResponseDTO.success(dtoPage);
+    public ResponseDTO<?> getAllEmployees() {
+        List<Employee> employees = employeeRepository.findByStatus(1);
+        return ResponseDTO.success("success", employees);
     }
 
     @Override
-    public ResponseDTO<EmployeeDTO> getById(Integer id) {
+    public ResponseDTO<?> getEmployeeById(Integer id) {
         Optional<Employee> employeeOpt = employeeRepository.findById(id);
         if (employeeOpt.isEmpty()) {
-            return ResponseDTO.error(404, "Employee not found");
+            return ResponseDTO.error(404, "employee not found");
         }
-        return ResponseDTO.success(convertToDTO(employeeOpt.get()));
+        return ResponseDTO.success("success", employeeOpt.get());
     }
 
     @Override
-    @Transactional
-    public ResponseDTO<?> create(EmployeeDTO dto) {
-        if (employeeRepository.existsByEmployeeNo(dto.getEmployeeNo())) {
-            return ResponseDTO.error(400, "Employee number already exists");
+    public ResponseDTO<?> searchEmployees(String name, Integer departmentId, Integer positionId) {
+        List<Employee> employees = employeeRepository.searchEmployees(name, departmentId);
+        return ResponseDTO.success("success", employees);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public ResponseDTO<?> createEmployee(Object employeeDTO) {
+        Map<String, Object> map = (Map<String, Object>) employeeDTO;
+        
+        String empNo = (String) map.get("empNo");
+        String name = (String) map.get("name");
+        String idCard = (String) map.get("idCard");
+        
+        if (employeeRepository.existsByEmpNo(empNo)) {
+            return ResponseDTO.error(400, "empNo already exists");
+        }
+        
+        if (employeeRepository.existsByIdCard(idCard)) {
+            return ResponseDTO.error(400, "idCard already exists");
         }
 
         Employee employee = new Employee();
-        employee.setEmployeeNo(dto.getEmployeeNo());
-        employee.setName(dto.getName());
-        employee.setGender(dto.getGender());
-        employee.setBirthDate(dto.getBirthDate());
-        employee.setIdCard(dto.getIdCard());
-        employee.setPhone(dto.getPhone());
-        employee.setEmail(dto.getEmail());
-        employee.setAddress(dto.getAddress());
-        employee.setEducation(dto.getEducation());
-        employee.setMajor(dto.getMajor());
-        employee.setSkills(dto.getSkills());
-        employee.setHireDate(dto.getHireDate());
-        employee.setProbationEndDate(dto.getProbationEndDate());
-        employee.setEmploymentType(dto.getEmploymentType());
-        employee.setWorkStatus(dto.getWorkStatus());
-        employee.setRemark(dto.getRemark());
-
-        if (dto.getDepartmentId() != null) {
-            departmentRepository.findById(dto.getDepartmentId()).ifPresent(employee::setDepartment);
+        employee.setEmpNo(empNo);
+        employee.setName(name);
+        employee.setIdCard(idCard);
+        
+        if (map.containsKey("gender")) {
+            employee.setGender(((Number) map.get("gender")).intValue());
         }
-        if (dto.getPositionId() != null) {
-            positionRepository.findById(dto.getPositionId()).ifPresent(employee::setPosition);
+        if (map.containsKey("age")) {
+            employee.setAge(((Number) map.get("age")).intValue());
         }
-
+        if (map.containsKey("birthDate")) {
+            employee.setBirthDate(LocalDate.parse((String) map.get("birthDate")));
+        }
+        if (map.containsKey("phone")) {
+            employee.setPhone((String) map.get("phone"));
+        }
+        if (map.containsKey("address")) {
+            employee.setAddress((String) map.get("address"));
+        }
+        if (map.containsKey("deptId")) {
+            employee.setDeptId(((Number) map.get("deptId")).intValue());
+        }
+        if (map.containsKey("position")) {
+            employee.setPosition((String) map.get("position"));
+        }
+        if (map.containsKey("team")) {
+            employee.setTeam((String) map.get("team"));
+        }
+        if (map.containsKey("entryDate")) {
+            employee.setEntryDate(LocalDate.parse((String) map.get("entryDate")));
+        }
+        if (map.containsKey("workDate")) {
+            employee.setWorkDate(LocalDate.parse((String) map.get("workDate")));
+        }
+        if (map.containsKey("empType")) {
+            employee.setEmpType((String) map.get("empType"));
+        }
+        if (map.containsKey("contractStart")) {
+            employee.setContractStart(LocalDate.parse((String) map.get("contractStart")));
+        }
+        if (map.containsKey("contractEnd")) {
+            employee.setContractEnd(LocalDate.parse((String) map.get("contractEnd")));
+        }
+        if (map.containsKey("education")) {
+            employee.setEducation((String) map.get("education"));
+        }
+        if (map.containsKey("major")) {
+            employee.setMajor((String) map.get("major"));
+        }
+        if (map.containsKey("school")) {
+            employee.setSchool((String) map.get("school"));
+        }
+        if (map.containsKey("title")) {
+            employee.setTitle((String) map.get("title"));
+        }
+        if (map.containsKey("nation")) {
+            employee.setNation((String) map.get("nation"));
+        }
+        if (map.containsKey("politicalStatus")) {
+            employee.setPoliticalStatus((String) map.get("politicalStatus"));
+        }
+        if (map.containsKey("maritalStatus")) {
+            employee.setMaritalStatus(((Number) map.get("maritalStatus")).intValue());
+        }
+        if (map.containsKey("baseSalary")) {
+            employee.setBaseSalary(((Number) map.get("baseSalary")).doubleValue());
+        }
+        
         employeeRepository.save(employee);
-        return ResponseDTO.success("Employee created successfully");
+        return ResponseDTO.success("create success", employee);
     }
 
     @Override
-    @Transactional
-    public ResponseDTO<?> update(Integer id, EmployeeDTO dto) {
+    @SuppressWarnings("unchecked")
+    public ResponseDTO<?> updateEmployee(Integer id, Object employeeDTO) {
         Optional<Employee> employeeOpt = employeeRepository.findById(id);
         if (employeeOpt.isEmpty()) {
-            return ResponseDTO.error(404, "Employee not found");
+            return ResponseDTO.error(404, "employee not found");
         }
 
         Employee employee = employeeOpt.get();
+        Map<String, Object> map = (Map<String, Object>) employeeDTO;
         
-        if (!employee.getEmployeeNo().equals(dto.getEmployeeNo()) && 
-            employeeRepository.existsByEmployeeNo(dto.getEmployeeNo())) {
-            return ResponseDTO.error(400, "Employee number already exists");
+        if (map.containsKey("name")) {
+            employee.setName((String) map.get("name"));
         }
-
-        employee.setEmployeeNo(dto.getEmployeeNo());
-        employee.setName(dto.getName());
-        employee.setGender(dto.getGender());
-        employee.setBirthDate(dto.getBirthDate());
-        employee.setIdCard(dto.getIdCard());
-        employee.setPhone(dto.getPhone());
-        employee.setEmail(dto.getEmail());
-        employee.setAddress(dto.getAddress());
-        employee.setEducation(dto.getEducation());
-        employee.setMajor(dto.getMajor());
-        employee.setSkills(dto.getSkills());
-        employee.setHireDate(dto.getHireDate());
-        employee.setProbationEndDate(dto.getProbationEndDate());
-        employee.setEmploymentType(dto.getEmploymentType());
-        employee.setWorkStatus(dto.getWorkStatus());
-        employee.setRemark(dto.getRemark());
-
-        if (dto.getDepartmentId() != null) {
-            departmentRepository.findById(dto.getDepartmentId()).ifPresent(employee::setDepartment);
+        if (map.containsKey("gender")) {
+            employee.setGender(((Number) map.get("gender")).intValue());
         }
-        if (dto.getPositionId() != null) {
-            positionRepository.findById(dto.getPositionId()).ifPresent(employee::setPosition);
+        if (map.containsKey("age")) {
+            employee.setAge(((Number) map.get("age")).intValue());
         }
-
+        if (map.containsKey("birthDate")) {
+            employee.setBirthDate(LocalDate.parse((String) map.get("birthDate")));
+        }
+        if (map.containsKey("phone")) {
+            employee.setPhone((String) map.get("phone"));
+        }
+        if (map.containsKey("address")) {
+            employee.setAddress((String) map.get("address"));
+        }
+        if (map.containsKey("deptId")) {
+            employee.setDeptId(((Number) map.get("deptId")).intValue());
+        }
+        if (map.containsKey("position")) {
+            employee.setPosition((String) map.get("position"));
+        }
+        if (map.containsKey("team")) {
+            employee.setTeam((String) map.get("team"));
+        }
+        if (map.containsKey("entryDate")) {
+            employee.setEntryDate(LocalDate.parse((String) map.get("entryDate")));
+        }
+        if (map.containsKey("workDate")) {
+            employee.setWorkDate(LocalDate.parse((String) map.get("workDate")));
+        }
+        if (map.containsKey("empType")) {
+            employee.setEmpType((String) map.get("empType"));
+        }
+        if (map.containsKey("contractStart")) {
+            employee.setContractStart(LocalDate.parse((String) map.get("contractStart")));
+        }
+        if (map.containsKey("contractEnd")) {
+            employee.setContractEnd(LocalDate.parse((String) map.get("contractEnd")));
+        }
+        if (map.containsKey("education")) {
+            employee.setEducation((String) map.get("education"));
+        }
+        if (map.containsKey("major")) {
+            employee.setMajor((String) map.get("major"));
+        }
+        if (map.containsKey("school")) {
+            employee.setSchool((String) map.get("school"));
+        }
+        if (map.containsKey("title")) {
+            employee.setTitle((String) map.get("title"));
+        }
+        if (map.containsKey("nation")) {
+            employee.setNation((String) map.get("nation"));
+        }
+        if (map.containsKey("politicalStatus")) {
+            employee.setPoliticalStatus((String) map.get("politicalStatus"));
+        }
+        if (map.containsKey("maritalStatus")) {
+            employee.setMaritalStatus(((Number) map.get("maritalStatus")).intValue());
+        }
+        if (map.containsKey("baseSalary")) {
+            employee.setBaseSalary(((Number) map.get("baseSalary")).doubleValue());
+        }
+        if (map.containsKey("status")) {
+            employee.setStatus(((Number) map.get("status")).intValue());
+        }
+        
+        employee.setUpdateTime(LocalDateTime.now());
         employeeRepository.save(employee);
-        return ResponseDTO.success("Employee updated successfully");
+        return ResponseDTO.success("update success", employee);
     }
 
     @Override
-    @Transactional
-    public ResponseDTO<?> delete(Integer id) {
+    public ResponseDTO<?> deleteEmployee(Integer id) {
         Optional<Employee> employeeOpt = employeeRepository.findById(id);
         if (employeeOpt.isEmpty()) {
-            return ResponseDTO.error(404, "Employee not found");
+            return ResponseDTO.error(404, "employee not found");
         }
-
+        
         Employee employee = employeeOpt.get();
         employee.setStatus(0);
+        employee.setUpdateTime(LocalDateTime.now());
         employeeRepository.save(employee);
         
-        return ResponseDTO.success("Employee deleted successfully");
+        return ResponseDTO.success("delete success");
     }
 
-    private EmployeeDTO convertToDTO(Employee employee) {
-        EmployeeDTO dto = new EmployeeDTO();
-        dto.setEmployeeId(employee.getEmployeeId());
-        dto.setEmployeeNo(employee.getEmployeeNo());
-        dto.setName(employee.getName());
-        dto.setGender(employee.getGender());
-        dto.setBirthDate(employee.getBirthDate());
-        dto.setIdCard(employee.getIdCard());
-        dto.setPhone(employee.getPhone());
-        dto.setEmail(employee.getEmail());
-        dto.setAddress(employee.getAddress());
-        dto.setEducation(employee.getEducation());
-        dto.setMajor(employee.getMajor());
-        dto.setSkills(employee.getSkills());
-        dto.setHireDate(employee.getHireDate());
-        dto.setProbationEndDate(employee.getProbationEndDate());
-        dto.setEmploymentType(employee.getEmploymentType());
-        dto.setWorkStatus(employee.getWorkStatus());
-        dto.setRemark(employee.getRemark());
+    @Override
+    public ResponseDTO<?> getAllDepartments() {
+        List<Department> departments = departmentRepository.findByStatus(1);
+        return ResponseDTO.success("success", departments);
+    }
 
-        if (employee.getDepartment() != null) {
-            dto.setDepartmentId(employee.getDepartment().getDepartmentId());
-            dto.setDepartmentName(employee.getDepartment().getDepartmentName());
-        }
-        if (employee.getPosition() != null) {
-            dto.setPositionId(employee.getPosition().getPositionId());
-            dto.setPositionName(employee.getPosition().getPositionName());
-        }
-
-        return dto;
+    @Override
+    public ResponseDTO<?> getAllPositions() {
+        return ResponseDTO.success("success", List.of());
     }
 }

@@ -1,115 +1,239 @@
 <template>
   <div class="employee-container">
     <div class="search-bar">
-      <el-input v-model="searchForm.name" placeholder="姓名" class="search-input" />
-      <el-input v-model="searchForm.employeeNo" placeholder="工号" class="search-input" />
-      <el-select v-model="searchForm.departmentId" placeholder="部门" class="search-input">
-        <el-option label="全部" :value="null" />
-        <el-option v-for="dept in departments" :key="dept.departmentId" :label="dept.departmentName" :value="dept.departmentId" />
+      <el-input
+        v-model="searchForm.name"
+        placeholder="姓名"
+        class="search-input"
+        @input="handleSearch"
+      />
+      <el-select
+        v-model="searchForm.deptId"
+        placeholder="部门"
+        class="search-select"
+        @change="handleSearch"
+      >
+        <el-option label="全部" :value="0" />
+        <el-option
+          v-for="dept in departments"
+          :key="dept.deptId"
+          :label="dept.deptName"
+          :value="dept.deptId"
+        />
       </el-select>
-      <el-select v-model="searchForm.positionId" placeholder="职位" class="search-input">
-        <el-option label="全部" :value="null" />
-        <el-option v-for="pos in positions" :key="pos.positionId" :label="pos.positionName" :value="pos.positionId" />
-      </el-select>
-      <el-button type="primary" @click="search">搜索</el-button>
-      <el-button @click="reset">重置</el-button>
+      <el-button type="primary" @click="handleAdd">+ 添加员工</el-button>
     </div>
 
-    <div class="table-header">
-      <h3>人员列表</h3>
-      <el-button type="primary" @click="openAddModal">+ 新增人员</el-button>
-    </div>
-
-    <el-table :data="tableData" border>
-      <el-table-column prop="employeeId" label="ID" width="60" />
-      <el-table-column prop="employeeNo" label="工号" width="100" />
-      <el-table-column prop="name" label="姓名" width="100" />
-      <el-table-column prop="gender" label="性别" width="80">
-        <template #default="scope">{{ scope.row.gender === '男' ? '男' : '女' }}</template>
-      </el-table-column>
-      <el-table-column prop="departmentName" label="部门" width="150" />
-      <el-table-column prop="positionName" label="职位" width="120" />
-      <el-table-column prop="phone" label="电话" width="120" />
-      <el-table-column prop="email" label="邮箱" width="150" />
-      <el-table-column prop="workStatus" label="状态" width="100" />
-      <el-table-column label="操作" width="150">
+    <el-table :data="employees" border stripe>
+      <el-table-column prop="empNo" label="员工编号" />
+      <el-table-column prop="name" label="姓名" />
+      <el-table-column prop="gender" label="性别">
         <template #default="scope">
-          <el-button type="text" @click="openEditModal(scope.row)">编辑</el-button>
-          <el-button type="text" @click="handleDelete(scope.row.employeeId)">删除</el-button>
+          {{ scope.row.gender === 1 ? '男' : '女' }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="age" label="年龄" />
+      <el-table-column prop="phone" label="电话" />
+      <el-table-column prop="deptName" label="部门" />
+      <el-table-column prop="position" label="职位" />
+      <el-table-column prop="entryDate" label="入职日期" />
+      <el-table-column prop="status" label="状态">
+        <template #default="scope">
+          <el-tag :type="scope.row.status === 1 ? 'success' : 'warning'">
+            {{ scope.row.status === 1 ? '在职' : '离职' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作">
+        <template #default="scope">
+          <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+          <el-button
+            size="small"
+            type="danger"
+            @click="handleDelete(scope.row)"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-pagination
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-      :current-page="page"
-      :page-sizes="[10, 20, 50, 100]"
-      :page-size="size"
-      layout="total, sizes, prev, pager, next, jumper"
-      :total="total"
+    <el-dialog
+      :title="dialogTitle"
+      :visible="dialogVisible"
+      width="700px"
+      @close="handleClose"
     >
-    </el-pagination>
-
-    <el-dialog :title="isEdit ? '编辑人员' : '新增人员'" :visible.sync="modalVisible" width="600px">
-      <el-form :model="form" label-width="120px">
-        <el-form-item label="工号" prop="employeeNo">
-          <el-input v-model="form.employeeNo" />
+      <el-form :model="form" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="员工编号" prop="empNo">
+              <el-input v-model="form.empNo" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="身份证号" prop="idCard">
+              <el-input v-model="form.idCard" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="姓名" prop="name">
+              <el-input v-model="form.name" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="年龄" prop="age">
+              <el-input v-model.number="form.age" type="number" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="性别" prop="gender">
+              <el-radio-group v-model="form.gender">
+                <el-radio :label="1">男</el-radio>
+                <el-radio :label="2">女</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="出生日期" prop="birthDate">
+              <el-date-picker v-model="form.birthDate" type="date" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="电话" prop="phone">
+              <el-input v-model="form.phone" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="地址" prop="address">
+          <el-input v-model="form.address" type="textarea" :rows="2" />
         </el-form-item>
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="form.name" />
-        </el-form-item>
-        <el-form-item label="性别" prop="gender">
-          <el-select v-model="form.gender">
-            <el-option label="男" value="男" />
-            <el-option label="女" value="女" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="出生日期" prop="birthDate">
-          <el-date-picker v-model="form.birthDate" type="date" />
-        </el-form-item>
-        <el-form-item label="身份证号" prop="idCard">
-          <el-input v-model="form.idCard" />
-        </el-form-item>
-        <el-form-item label="部门" prop="departmentId">
-          <el-select v-model="form.departmentId">
-            <el-option label="请选择部门" :value="null" />
-            <el-option v-for="dept in departments" :key="dept.departmentId" :label="dept.departmentName" :value="dept.departmentId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="职位" prop="positionId">
-          <el-select v-model="form.positionId">
-            <el-option label="请选择职位" :value="null" />
-            <el-option v-for="pos in positions" :key="pos.positionId" :label="pos.positionName" :value="pos.positionId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="联系电话" prop="phone">
-          <el-input v-model="form.phone" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" />
-        </el-form-item>
-        <el-form-item label="学历" prop="education">
-          <el-input v-model="form.education" />
-        </el-form-item>
-        <el-form-item label="专业" prop="major">
-          <el-input v-model="form.major" />
-        </el-form-item>
-        <el-form-item label="入职日期" prop="hireDate">
-          <el-date-picker v-model="form.hireDate" type="date" />
-        </el-form-item>
-        <el-form-item label="工作状态" prop="workStatus">
-          <el-select v-model="form.workStatus">
-            <el-option label="在职" value="在职" />
-            <el-option label="离职" value="离职" />
-            <el-option label="试用期" value="试用期" />
-          </el-select>
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="部门" prop="deptId">
+              <el-select v-model="form.deptId" placeholder="请选择部门">
+                <el-option
+                  v-for="dept in departments"
+                  :key="dept.deptId"
+                  :label="dept.deptName"
+                  :value="dept.deptId"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="职位" prop="position">
+              <el-input v-model="form.position" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="班组" prop="team">
+              <el-input v-model="form.team" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="人员类别" prop="empType">
+              <el-select v-model="form.empType">
+                <el-option label="工人" value="工人" />
+                <el-option label="干部" value="干部" />
+                <el-option label="临时工" value="临时工" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="入职日期" prop="entryDate">
+              <el-date-picker v-model="form.entryDate" type="date" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="参加工作时间" prop="workDate">
+              <el-date-picker v-model="form.workDate" type="date" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="合同开始" prop="contractStart">
+              <el-date-picker v-model="form.contractStart" type="date" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合同结束" prop="contractEnd">
+              <el-date-picker v-model="form.contractEnd" type="date" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="学历" prop="education">
+              <el-input v-model="form.education" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="专业" prop="major">
+              <el-input v-model="form.major" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="毕业学校" prop="school">
+              <el-input v-model="form.school" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="职称" prop="title">
+              <el-input v-model="form.title" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="基本工资" prop="baseSalary">
+              <el-input v-model.number="form.baseSalary" type="number" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="政治面貌" prop="politicalStatus">
+              <el-input v-model="form.politicalStatus" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="民族" prop="nation">
+              <el-input v-model="form.nation" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="婚姻状况" prop="maritalStatus">
+              <el-radio-group v-model="form.maritalStatus">
+                <el-radio :label="0">未婚</el-radio>
+                <el-radio :label="1">已婚</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="modalVisible = false">取消</el-button>
-        <el-button type="primary" @click="save">确定</el-button>
-      </div>
+      <template #footer>
+        <el-button @click="handleClose">取消</el-button>
+        <el-button type="primary" @click="handleSubmit">确定</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -119,168 +243,134 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '../utils/request'
 
+const employees = ref([])
+const departments = ref([])
 const searchForm = reactive({
   name: '',
-  employeeNo: '',
-  departmentId: null,
-  positionId: null
+  deptId: 0
 })
 
-const tableData = ref([])
-const departments = ref([])
-const positions = ref([])
-const page = ref(0)
-const size = ref(10)
-const total = ref(0)
-
-const modalVisible = ref(false)
+const dialogVisible = ref(false)
+const dialogTitle = ref('添加员工')
 const isEdit = ref(false)
 const form = reactive({
-  employeeId: null,
-  employeeNo: '',
-  name: '',
-  gender: '男',
-  birthDate: null,
+  empId: null,
+  empNo: '',
   idCard: '',
+  name: '',
+  age: null,
+  gender: 1,
+  birthDate: '',
   phone: '',
   email: '',
-  departmentId: null,
-  positionId: null,
+  address: '',
+  deptId: null,
+  position: '',
+  team: '',
+  empType: '工人',
+  entryDate: '',
+  workDate: '',
+  contractStart: '',
+  contractEnd: '',
   education: '',
   major: '',
-  hireDate: null,
-  workStatus: '在职'
+  school: '',
+  title: '',
+  baseSalary: null,
+  politicalStatus: '',
+  nation: '',
+  maritalStatus: 0
 })
 
-const initForm = () => {
-  form.employeeId = null
-  form.employeeNo = ''
-  form.name = ''
-  form.gender = '男'
-  form.birthDate = null
-  form.idCard = ''
-  form.phone = ''
-  form.email = ''
-  form.departmentId = null
-  form.positionId = null
-  form.education = ''
-  form.major = ''
-  form.hireDate = null
-  form.workStatus = '在职'
-}
-
-const loadData = () => {
-  request.get('/employees', {
-    params: {
-      name: searchForm.name,
-      employeeNo: searchForm.employeeNo,
-      departmentId: searchForm.departmentId,
-      positionId: searchForm.positionId,
-      page: page.value,
-      size: size.value
+const loadEmployees = () => {
+  request.get('/employees').then(res => {
+    if (res.code === 200) {
+      employees.value = res.data.map(e => ({
+        ...e,
+        deptName: departments.value.find(d => d.deptId === e.deptId)?.deptName || ''
+      }))
     }
-  }).then(res => {
-    tableData.value = res.data.content
-    total.value = res.data.totalElements
   })
 }
 
 const loadDepartments = () => {
-  request.get('/departments').then(res => {
-    departments.value = res.data
+  request.get('/employees/departments').then(res => {
+    if (res.code === 200) {
+      departments.value = res.data
+    }
   })
 }
 
-const loadPositions = () => {
-  request.get('/positions').then(res => {
-    positions.value = res.data
-  })
-}
-
-const search = () => {
-  page.value = 0
-  loadData()
-}
-
-const reset = () => {
-  searchForm.name = ''
-  searchForm.employeeNo = ''
-  searchForm.departmentId = null
-  searchForm.positionId = null
-  page.value = 0
-  loadData()
-}
-
-const handleSizeChange = (val) => {
-  size.value = val
-  loadData()
-}
-
-const handleCurrentChange = (val) => {
-  page.value = val
-  loadData()
-}
-
-const openAddModal = () => {
-  isEdit.value = false
-  initForm()
-  modalVisible.value = true
-}
-
-const openEditModal = (row) => {
-  isEdit.value = true
-  form.employeeId = row.employeeId
-  form.employeeNo = row.employeeNo
-  form.name = row.name
-  form.gender = row.gender
-  form.birthDate = row.birthDate
-  form.idCard = row.idCard
-  form.phone = row.phone
-  form.email = row.email
-  form.departmentId = row.departmentId
-  form.positionId = row.positionId
-  form.education = row.education
-  form.major = row.major
-  form.hireDate = row.hireDate
-  form.workStatus = row.workStatus
-  modalVisible.value = true
-}
-
-const save = () => {
-  if (!form.employeeNo || !form.name) {
-    ElMessage.error('请填写必填项')
-    return
+const handleSearch = () => {
+  const params = {
+    name: searchForm.name || undefined,
+    deptId: searchForm.deptId > 0 ? searchForm.deptId : undefined
   }
+  request.get('/employees/search', { params }).then(res => {
+    if (res.code === 200) {
+      employees.value = res.data.map(e => ({
+        ...e,
+        deptName: departments.value.find(d => d.deptId === e.deptId)?.deptName || ''
+      }))
+    }
+  })
+}
+
+const handleAdd = () => {
+  dialogTitle.value = '添加员工'
+  isEdit.value = false
+  Object.keys(form).forEach(key => {
+    form[key] = key === 'gender' ? 1 : (key === 'empType' ? '工人' : (key === 'maritalStatus' ? 0 : null))
+  })
+  dialogVisible.value = true
+}
+
+const handleEdit = (row) => {
+  dialogTitle.value = '编辑员工'
+  isEdit.value = true
+  Object.keys(form).forEach(key => {
+    form[key] = row[key]
+  })
+  dialogVisible.value = true
+}
+
+const handleDelete = (row) => {
+  if (confirm(`确定要删除员工 ${row.name} 吗？`)) {
+    request.delete(`/employees/${row.empId}`).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('删除成功')
+        loadEmployees()
+      } else {
+        ElMessage.error(res.message)
+      }
+    })
+  }
+}
+
+const handleClose = () => {
+  dialogVisible.value = false
+}
+
+const handleSubmit = () => {
+  const data = { ...form }
+  delete data.empId
   
   if (isEdit.value) {
-    request.put(`/employees/${form.employeeId}`, form).then(res => {
+    request.put(`/employees/${form.empId}`, data).then(res => {
       if (res.code === 200) {
-        ElMessage.success('修改成功')
-        modalVisible.value = false
-        loadData()
+        ElMessage.success('更新成功')
+        dialogVisible.value = false
+        loadEmployees()
       } else {
         ElMessage.error(res.message)
       }
     })
   } else {
-    request.post('/employees', form).then(res => {
+    request.post('/employees', data).then(res => {
       if (res.code === 200) {
         ElMessage.success('添加成功')
-        modalVisible.value = false
-        loadData()
-      } else {
-        ElMessage.error(res.message)
-      }
-    })
-  }
-}
-
-const handleDelete = (id) => {
-  if (confirm('确定要删除该人员吗？')) {
-    request.delete(`/employees/${id}`).then(res => {
-      if (res.code === 200) {
-        ElMessage.success('删除成功')
-        loadData()
+        dialogVisible.value = false
+        loadEmployees()
       } else {
         ElMessage.error(res.message)
       }
@@ -289,9 +379,10 @@ const handleDelete = (id) => {
 }
 
 onMounted(() => {
-  loadData()
   loadDepartments()
-  loadPositions()
+  setTimeout(() => {
+    loadEmployees()
+  }, 500)
 })
 </script>
 
@@ -302,22 +393,16 @@ onMounted(() => {
 
 .search-bar {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 20px;
+  align-items: center;
 }
 
 .search-input {
-  width: 150px;
+  width: 200px;
 }
 
-.table-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.table-header h3 {
-  margin: 0;
+.search-select {
+  width: 180px;
 }
 </style>

@@ -19,21 +19,21 @@ const routes = [
     children: [
       {
         path: '/employees',
-        name: 'EmployeeList',
+        name: 'Employees',
         component: () => import('../views/EmployeeList.vue'),
         meta: { requiresAuth: true }
-      },
+      }
+    ]
+  },
+  {
+    path: '/employees',
+    name: 'Employees',
+    component: () => import('../views/Home.vue'),
+    meta: { requiresAuth: true },
+    children: [
       {
-        path: '/departments',
-        name: 'DepartmentList',
-        component: () => import('../views/DepartmentList.vue'),
-        meta: { requiresAuth: true }
-      },
-      {
-        path: '/positions',
-        name: 'PositionList',
-        component: () => import('../views/PositionList.vue'),
-        meta: { requiresAuth: true }
+        path: '',
+        component: () => import('../views/EmployeeList.vue')
       }
     ]
   }

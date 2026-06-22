@@ -12,23 +12,49 @@
       </el-header>
       <el-container>
         <el-aside width="200px" class="aside">
-          <el-menu :default-active="activeMenu" class="menu" mode="inline">
-            <el-menu-item index="employees" @click="navigateTo('/employees')">
-              <i class="el-icon-user"></i>
-              <span>人员管理</span>
+          <el-menu :default-active="activeMenu" class="menu" mode="vertical">
+            <el-menu-item index="employees">
+              <router-link to="/employees">
+                <i class="el-icon-user"></i>
+                <span>人员管理</span>
+              </router-link>
             </el-menu-item>
-            <el-menu-item index="departments" @click="navigateTo('/departments')">
-              <i class="el-icon-office-building"></i>
+            <el-menu-item index="departments">
+              <i class="el-icon-sitemap"></i>
               <span>部门管理</span>
             </el-menu-item>
-            <el-menu-item index="positions" @click="navigateTo('/positions')">
-              <i class="el-icon-suitcase"></i>
-              <span>职位管理</span>
+            <el-menu-item index="salary">
+              <i class="el-icon-wallet"></i>
+              <span>工资管理</span>
+            </el-menu-item>
+            <el-menu-item index="transfer">
+              <i class="el-icon-transfer"></i>
+              <span>人员调动</span>
+            </el-menu-item>
+            <el-menu-item index="fund">
+              <i class="el-icon-building"></i>
+              <span>公积金管理</span>
+            </el-menu-item>
+            <el-menu-item index="training">
+              <i class="el-icon-book-open"></i>
+              <span>培训管理</span>
+            </el-menu-item>
+            <el-menu-item index="assessment">
+              <i class="el-icon-chart-bar"></i>
+              <span>考核管理</span>
+            </el-menu-item>
+            <el-menu-item index="insurance">
+              <i class="el-icon-shield"></i>
+              <span>保险管理</span>
             </el-menu-item>
           </el-menu>
         </el-aside>
         <el-main class="main">
           <router-view></router-view>
+          <div v-if="$route.path === '/'" class="welcome">
+            <h2>欢迎使用人事管理系统</h2>
+            <p>这是一个功能完整的人事管理系统，包含人员管理、工资管理、培训管理等模块。</p>
+          </div>
         </el-main>
       </el-container>
     </el-container>
@@ -38,23 +64,21 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { useRouter, useRoute } from 'vue-router'
 
-const router = useRouter()
-const route = useRoute()
 const realName = ref(localStorage.getItem('realName') || '')
 
 const activeMenu = computed(() => {
-  const path = route.path
-  if (path.includes('employees')) return 'employees'
-  if (path.includes('departments')) return 'departments'
-  if (path.includes('positions')) return 'positions'
+  const path = window.location.pathname
+  if (path.includes('/employees')) return 'employees'
+  if (path.includes('/departments')) return 'departments'
+  if (path.includes('/salary')) return 'salary'
+  if (path.includes('/transfer')) return 'transfer'
+  if (path.includes('/fund')) return 'fund'
+  if (path.includes('/training')) return 'training'
+  if (path.includes('/assessment')) return 'assessment'
+  if (path.includes('/insurance')) return 'insurance'
   return 'employees'
 })
-
-const navigateTo = (path) => {
-  router.push(path)
-}
 
 const handleLogout = () => {
   localStorage.removeItem('token')
@@ -64,7 +88,7 @@ const handleLogout = () => {
   localStorage.removeItem('roleId')
   ElMessage.success('退出成功')
   setTimeout(() => {
-    router.push('/login')
+    window.location.href = '/login'
   }, 1000)
 }
 </script>
@@ -112,5 +136,21 @@ const handleLogout = () => {
 
 .main {
   padding: 20px;
+}
+
+.welcome {
+  padding: 40px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.welcome h2 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #666;
 }
 </style>

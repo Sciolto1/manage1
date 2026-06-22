@@ -9,81 +9,122 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "employee")
 public class Employee {
-
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer employeeId;
-
-    @Column(nullable = false, length = 50)
-    private String employeeNo;
-
-    @Column(nullable = false, length = 100)
+    @Column(name = "emp_id")
+    private Integer empId;
+    
+    @Column(name = "emp_no", unique = true, nullable = false, length = 50)
+    private String empNo;
+    
+    @Column(name = "name", nullable = false, length = 50)
     private String name;
-
-    @Column(length = 20)
-    private String gender;
-
+    
+    @Column(name = "age")
+    private Integer age;
+    
+    @Column(name = "gender")
+    private Integer gender;
+    
+    @Column(name = "birth_date")
     private LocalDate birthDate;
-
-    @Column(length = 18)
-    private String idCard;
-
-    @Column(length = 20)
-    private String phone;
-
-    @Column(length = 100)
-    private String email;
-
-    @Column(length = 200)
-    private String address;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id")
-    private Department department;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "position_id")
-    private Position position;
-
-    @Column(length = 50)
-    private String education;
-
-    @Column(length = 100)
+    
+    @Column(name = "nation", length = 50)
+    private String nation;
+    
+    @Column(name = "political_status", length = 50)
+    private String politicalStatus;
+    
+    @Column(name = "marital_status")
+    private Integer maritalStatus;
+    
+    @Column(name = "title", length = 50)
+    private String title;
+    
+    @Column(name = "major", length = 100)
     private String major;
-
-    @Column(length = 200)
-    private String skills;
-
-    private LocalDate hireDate;
-
-    private LocalDate probationEndDate;
-
-    @Column(length = 50)
-    private String employmentType;
-
-    @Column(length = 50)
-    private String workStatus;
-
-    @Column(columnDefinition = "TEXT")
-    private String remark;
-
-    @Column(nullable = false)
-    private Integer status = 1;
-
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
-
+    
+    @Column(name = "education", length = 50)
+    private String education;
+    
+    @Column(name = "school", length = 100)
+    private String school;
+    
+    @Column(name = "graduation_date")
+    private LocalDate graduationDate;
+    
+    @Column(name = "base_salary")
+    private Double baseSalary;
+    
+    @Column(name = "id_card", unique = true, nullable = false, length = 18)
+    private String idCard;
+    
+    @Column(name = "dept_id")
+    private Integer deptId;
+    
+    @Column(name = "position", length = 100)
+    private String position;
+    
+    @Column(name = "team", length = 50)
+    private String team;
+    
+    @Column(name = "entry_date")
+    private LocalDate entryDate;
+    
+    @Column(name = "work_date")
+    private LocalDate workDate;
+    
+    @Column(name = "emp_type", length = 20)
+    private String empType;
+    
+    @Column(name = "contract_start")
+    private LocalDate contractStart;
+    
+    @Column(name = "contract_end")
+    private LocalDate contractEnd;
+    
+    @Column(name = "address", length = 200)
+    private String address;
+    
+    @Column(name = "phone", length = 20)
+    private String phone;
+    
+    @Column(name = "photo", length = 255)
+    private String photo;
+    
+    @Column(name = "status")
+    private Integer status;
+    
+    @Column(name = "other_info", columnDefinition = "TEXT")
+    private String otherInfo;
+    
+    @Column(name = "create_time")
+    private LocalDateTime createTime;
+    
+    @Column(name = "update_time")
+    private LocalDateTime updateTime;
+    
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        createTime = LocalDateTime.now();
+        updateTime = LocalDateTime.now();
+        if (status == null) {
+            status = 1;
+        }
+        if (gender == null) {
+            gender = 1;
+        }
+        if (maritalStatus == null) {
+            maritalStatus = 0;
+        }
+        if (empType == null) {
+            empType = "工人";
+        }
     }
-
+    
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        updateTime = LocalDateTime.now();
     }
 }

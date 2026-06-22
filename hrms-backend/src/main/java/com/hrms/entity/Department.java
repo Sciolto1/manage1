@@ -8,41 +8,38 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "department")
 public class Department {
-
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer departmentId;
-
-    @Column(nullable = false, length = 100)
-    private String departmentName;
-
-    @Column(length = 200)
+    
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+    
+    @Column(name = "parent_id")
+    private Integer parentId;
+    
+    @Column(name = "description", length = 500)
     private String description;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id")
-    private Department parent;
-
-    private Integer level;
-
-    @Column(length = 50)
-    private String manager;
-
-    @Column(nullable = false)
-    private Integer status = 1;
-
+    
+    @Column(name = "status")
+    private Integer status;
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
-
+    
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
+    
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
+        if (status == null) {
+            status = 1;
+        }
     }
-
+    
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();

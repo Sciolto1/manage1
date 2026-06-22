@@ -8,10 +8,10 @@ import java.util.List;
 
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, Integer> {
-
+    
     List<Department> findByStatus(Integer status);
-
-    List<Department> findByParentDepartmentId(Integer parentId);
-
-    boolean existsByDepartmentName(String departmentName);
+    
+    List<Department> findByParentId(Integer parentId);
+    
+    boolean existsByName(String name);
 }
