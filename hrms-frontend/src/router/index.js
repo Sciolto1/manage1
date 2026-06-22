@@ -15,7 +15,27 @@ const routes = [
     path: '/',
     name: 'Home',
     component: () => import('../views/Home.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '/employees',
+        name: 'EmployeeList',
+        component: () => import('../views/EmployeeList.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/departments',
+        name: 'DepartmentList',
+        component: () => import('../views/DepartmentList.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/positions',
+        name: 'PositionList',
+        component: () => import('../views/PositionList.vue'),
+        meta: { requiresAuth: true }
+      }
+    ]
   }
 ]
 

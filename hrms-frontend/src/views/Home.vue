@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="home-container">
     <el-container>
       <el-header class="header">
@@ -12,46 +12,23 @@
       </el-header>
       <el-container>
         <el-aside width="200px" class="aside">
-          <el-menu default-active="1" class="menu">
-            <el-menu-item index="1">
+          <el-menu :default-active="activeMenu" class="menu" mode="inline">
+            <el-menu-item index="employees" @click="navigateTo('/employees')">
               <i class="el-icon-user"></i>
               <span>人员管理</span>
             </el-menu-item>
-            <el-menu-item index="2">
-              <i class="el-icon-sitemap"></i>
+            <el-menu-item index="departments" @click="navigateTo('/departments')">
+              <i class="el-icon-office-building"></i>
               <span>部门管理</span>
             </el-menu-item>
-            <el-menu-item index="3">
-              <i class="el-icon-wallet"></i>
-              <span>工资管理</span>
-            </el-menu-item>
-            <el-menu-item index="4">
-              <i class="el-icon-transfer"></i>
-              <span>人员调动</span>
-            </el-menu-item>
-            <el-menu-item index="5">
-              <i class="el-icon-building"></i>
-              <span>公积金管理</span>
-            </el-menu-item>
-            <el-menu-item index="6">
-              <i class="el-icon-book-open"></i>
-              <span>培训管理</span>
-            </el-menu-item>
-            <el-menu-item index="7">
-              <i class="el-icon-chart-bar"></i>
-              <span>考核管理</span>
-            </el-menu-item>
-            <el-menu-item index="8">
-              <i class="el-icon-shield"></i>
-              <span>保险管理</span>
+            <el-menu-item index="positions" @click="navigateTo('/positions')">
+              <i class="el-icon-suitcase"></i>
+              <span>职位管理</span>
             </el-menu-item>
           </el-menu>
         </el-aside>
         <el-main class="main">
-          <div class="welcome">
-            <h2>欢迎使用人事管理系统</h2>
-            <p>这是一个功能完整的人事管理系统，包含人员管理、工资管理、培训管理等模块。</p>
-          </div>
+          <router-view></router-view>
         </el-main>
       </el-container>
     </el-container>
@@ -59,10 +36,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useRouter, useRoute } from 'vue-router'
 
+const router = useRouter()
+const route = useRoute()
 const realName = ref(localStorage.getItem('realName') || '')
+
+const activeMenu = computed(() => {
+  const path = route.path
+  if (path.includes('employees')) return 'employees'
+  if (path.includes('departments')) return 'departments'
+  if (path.includes('positions')) return 'positions'
+  return 'employees'
+})
+
+const navigateTo = (path) => {
+  router.push(path)
+}
 
 const handleLogout = () => {
   localStorage.removeItem('token')
@@ -72,7 +64,7 @@ const handleLogout = () => {
   localStorage.removeItem('roleId')
   ElMessage.success('退出成功')
   setTimeout(() => {
-    window.location.href = '/login'
+    router.push('/login')
   }, 1000)
 }
 </script>
@@ -120,21 +112,5 @@ const handleLogout = () => {
 
 .main {
   padding: 20px;
-}
-
-.welcome {
-  padding: 40px;
-  background: white;
-  border-radius: 10px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-}
-
-.welcome h2 {
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.welcome p {
-  color: #666;
 }
 </style>
